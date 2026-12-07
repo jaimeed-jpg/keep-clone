@@ -1,66 +1,200 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Keep Clone
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple **Google Keep clone** built with Laravel. It is a server-rendered web application for creating, viewing, editing, and deleting notes. Each note can optionally belong to a category.
 
-## About Laravel
+This is a learning/laboratory project focused on Laravel CRUD fundamentals, request validation, Eloquent relationships, Blade views, and a Docker-based local environment.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer | Technology |
+| --- | --- |
+| Backend | Laravel 9 / PHP 8.2 |
+| Database | MariaDB 11.4 |
+| Web server | Nginx 1.28 + PHP-FPM |
+| Frontend | Blade templates, Bootstrap 4.5, Font Awesome |
+| Containerization | Docker Compose |
+| API authentication | Laravel Sanctum (installed, not used yet) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## What Is Implemented
 
-## Learning Laravel
+### Notes
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Full CRUD for notes:
+  - List all notes
+  - Create a note
+  - View a note
+  - Edit a note
+  - Delete a note
+- Optional title and required content.
+- Optional category assignment.
+- Server-side validation through `NoteRequest`.
+- Success flash messages after create, update, and delete operations.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Categories
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Full CRUD for categories:
+  - List all categories
+  - Create a category
+  - View a category
+  - Edit a category
+  - Delete a category
+- Required category name validation through `CategoryRequest`.
+- Notes keep existing when their category is deleted; their `category_id` is set to `NULL`.
 
-## Laravel Sponsors
+### Data Model
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- `Note belongsTo Category`
+- `Category hasMany Notes`
+- Foreign key on `notes.category_id` with `nullOnDelete()`.
 
-### Premium Partners
+### User Interface
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+- Shared Blade layout with a navigation bar.
+- Navigation between **Notes** and **Categories**.
+- Bootstrap cards and buttons for the list views.
+- Validation error messages and success notifications.
+- All interface text is in English.
 
-## Contributing
+### Development Environment
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Docker Compose setup with three services:
+  - `app`: PHP 8.2-FPM
+  - `nginx`: serves the application on `http://localhost:8085`
+  - `db`: MariaDB, isolated on an internal backend network
+- Persistent volumes for the database, Composer dependencies, and storage.
+- SQL dump with sample notes available at `database/import/google-keep-clone.sql`.
 
-## Code of Conduct
+## Project Structure
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Key files and directories:
 
-## Security Vulnerabilities
+```text
+app/Http/Controllers/NoteController.php       Note CRUD logic
+app/Http/Controllers/CategoryController.php   Category CRUD logic
+app/Http/Requests/NoteRequest.php             Note validation rules
+app/Http/Requests/CategoryRequest.php         Category validation rules
+app/Models/Note.php                           Note model and category relationship
+app/Models/Category.php                       Category model and notes relationship
+resources/views/notes/                        Note Blade views
+resources/views/categories/                   Category Blade views
+resources/views/layout.blade.php              Shared layout and navigation
+routes/web.php                                Web routes
+database/migrations/                          Database schema
+database/import/google-keep-clone.sql         Sample data import
+compose.yaml                                  Docker Compose services
+DESPLIEGUE-LOCAL.md                           Local deployment notes (Spanish)
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Running the Project Locally
+
+Requirements: Docker and Docker Compose.
+
+1. Create the environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Configure the database connection in `.env`:
+
+   ```dotenv
+   APP_URL=http://localhost:8085
+   DB_HOST=db
+   DB_PORT=3306
+   DB_DATABASE=keep_clone
+   DB_USERNAME=keep_user
+   DB_PASSWORD=keep_local_password
+   ```
+
+3. Create the external volumes expected by `compose.yaml`:
+
+   ```bash
+   docker volume create semana-05_db_data
+   docker volume create semana-05_vendor_data
+   docker volume create semana-05_storage_data
+   ```
+
+4. Build and start the containers:
+
+   ```bash
+   docker compose build
+   docker compose up -d
+   docker compose ps
+   ```
+
+5. Generate the application key:
+
+   ```bash
+   docker compose exec app php artisan key:generate
+   ```
+
+6. Import the sample database:
+
+   ```bash
+   docker compose exec -T db mariadb -u keep_user -pkeep_local_password keep_clone \
+     < database/import/google-keep-clone.sql
+   ```
+
+7. Apply pending migrations and fix storage permissions:
+
+   ```bash
+   docker compose exec -u root app chown -R www-data:www-data storage bootstrap/cache
+   docker compose exec app php artisan migrate --force
+   ```
+
+8. Open the application:
+
+   ```text
+   http://localhost:8085/notes
+   ```
+
+For more details, see `DESPLIEGUE-LOCAL.md`.
+
+## Not Yet Implemented / Roadmap
+
+The following features and improvements are still pending:
+
+### Features
+
+- Show the assigned category in the notes list and note detail views.
+- Filter notes by category.
+- Search notes by title or content.
+- Add pagination to notes and categories.
+- Seed initial categories, since the imported SQL dump only contains notes.
+- Prevent duplicate category names with a unique validation rule.
+- Add category note counts.
+
+### Authentication and Authorization
+
+- Protect note and category routes behind authentication.
+- Associate notes with users so each user only sees their own notes.
+- Add user registration, login, and password reset screens.
+- Enable the existing Sanctum setup for a real API.
+
+### API
+
+- Expose notes and categories through REST API endpoints.
+- Add API resources, pagination, filtering, and authentication.
+- Add API tests.
+
+### Quality and Maintenance
+
+- Add feature tests for note and category CRUD operations.
+- Add unit tests for model relationships and validation rules.
+- Add authorization policies.
+- Improve the UI and mobile responsiveness.
+- Update `DESPLIEGUE-LOCAL.md` to document the external Docker volume names.
+- Remove editor swap files such as `..env.swp` and `resources/views/.layout.blade.php.swp`.
+- Consider replacing external Docker volumes with project-scoped volumes for easier first-time setup.
+
+## Known Limitations
+
+- Note and category routes are currently public; there is no authentication.
+- The application uses a legacy Laravel 9 dependency set pinned in `composer.lock`.
+- The SQL import does not include the `categories` table.
+- There are no application-specific automated tests yet.
+- The project is not production-ready.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is based on Laravel, which is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
