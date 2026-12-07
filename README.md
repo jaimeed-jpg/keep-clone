@@ -82,6 +82,7 @@ routes/web.php                                Web routes
 database/migrations/                          Database schema
 database/import/google-keep-clone.sql         Sample data import
 compose.yaml                                  Docker Compose services
+LOCAL-DEPLOYMENT.md                           Local deployment guide
 ```
 
 ## Running the Project Locally
@@ -147,7 +148,7 @@ Requirements: Docker and Docker Compose.
    http://localhost:8085/notes
    ```
 
-These steps are sufficient to run the project locally.
+For more details, see [LOCAL-DEPLOYMENT.md](LOCAL-DEPLOYMENT.md).
 
 ## Not Yet Implemented / Roadmap
 
