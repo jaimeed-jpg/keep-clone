@@ -82,7 +82,6 @@ routes/web.php                                Web routes
 database/migrations/                          Database schema
 database/import/google-keep-clone.sql         Sample data import
 compose.yaml                                  Docker Compose services
-DESPLIEGUE-LOCAL.md                           Local deployment notes (Spanish)
 ```
 
 ## Running the Project Locally
@@ -148,7 +147,7 @@ Requirements: Docker and Docker Compose.
    http://localhost:8085/notes
    ```
 
-For more details, see `DESPLIEGUE-LOCAL.md`.
+These steps are sufficient to run the project locally.
 
 ## Not Yet Implemented / Roadmap
 
@@ -183,7 +182,7 @@ The following features and improvements are still pending:
 - Add unit tests for model relationships and validation rules.
 - Add authorization policies.
 - Improve the UI and mobile responsiveness.
-- Update `DESPLIEGUE-LOCAL.md` to document the external Docker volume names.
+- Document the external Docker volume names in the repository documentation.
 - Remove editor swap files such as `..env.swp` and `resources/views/.layout.blade.php.swp`.
 - Consider replacing external Docker volumes with project-scoped volumes for easier first-time setup.
 
@@ -197,4 +196,4 @@ The following features and improvements are still pending:
 
 ## License
 
-This project is based on Laravel, which is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
