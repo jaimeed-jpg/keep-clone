@@ -15,9 +15,26 @@ class NoteController extends Controller
      */
     public function index()
     {
-        $notes = Note::all();
+        $categories = Category::all();
 
-        return view('notes.index', compact('notes'));
+        $query = Note::with('category');
+
+        if (request('category')) {
+            $query->where('category_id', request('category'));
+        }
+
+        if (request('search')) {
+            $search = request('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                    ->orWhere('content', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $notes = $query->paginate(10)->withQueryString();
+
+        return view('notes.index', compact('notes', 'categories'));
     }
 
     /**

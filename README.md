@@ -29,6 +29,10 @@ This is a learning/laboratory project focused on Laravel CRUD fundamentals, requ
 - Optional category assignment.
 - Server-side validation through `NoteRequest`.
 - Success flash messages after create, update, and delete operations.
+- Search notes by title or content.
+- Filter notes by category.
+- Paginated note listing with query-string preservation.
+- Category badge displayed for each note in the list.
 
 ### Categories
 
@@ -64,6 +68,12 @@ This is a learning/laboratory project focused on Laravel CRUD fundamentals, requ
 - Persistent volumes for the database, Composer dependencies, and storage.
 - SQL dump with sample notes available at `database/import/google-keep-clone.sql`.
 
+### Tests
+
+- Feature tests for notes and categories.
+- Tests run against an in-memory SQLite database.
+- Coverage includes CRUD operations, validation, search, category filtering, and foreign-key behavior.
+
 ## Project Structure
 
 Key files and directories:
@@ -81,6 +91,9 @@ resources/views/layout.blade.php              Shared layout and navigation
 routes/web.php                                Web routes
 database/migrations/                          Database schema
 database/import/google-keep-clone.sql         Sample data import
+tests/Feature/NotesTest.php                   Note feature tests
+tests/Feature/CategoriesTest.php              Category feature tests
+phpunit.xml                                   Test configuration
 compose.yaml                                  Docker Compose services
 LOCAL-DEPLOYMENT.md                           Local deployment guide
 ```
@@ -156,10 +169,8 @@ The following features and improvements are still pending:
 
 ### Features
 
-- Show the assigned category in the notes list and note detail views.
-- Filter notes by category.
-- Search notes by title or content.
-- Add pagination to notes and categories.
+- Show the assigned category in the note detail view.
+- Add pagination to categories.
 - Seed initial categories, since the imported SQL dump only contains notes.
 - Prevent duplicate category names with a unique validation rule.
 - Add category note counts.
@@ -179,7 +190,6 @@ The following features and improvements are still pending:
 
 ### Quality and Maintenance
 
-- Add feature tests for note and category CRUD operations.
 - Add unit tests for model relationships and validation rules.
 - Add authorization policies.
 - Improve the UI and mobile responsiveness.
@@ -192,7 +202,7 @@ The following features and improvements are still pending:
 - Note and category routes are currently public; there is no authentication.
 - The application uses a legacy Laravel 9 dependency set pinned in `composer.lock`.
 - The SQL import does not include the `categories` table.
-- There are no application-specific automated tests yet.
+- Test coverage consists of feature tests; there are no unit tests yet.
 - The project is not production-ready.
 
 ## License
