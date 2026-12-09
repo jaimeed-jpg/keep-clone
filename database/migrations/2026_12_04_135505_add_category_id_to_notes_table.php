@@ -31,9 +31,7 @@ return new class extends Migration
     public function down()
     {
         if (DB::connection()->getDriverName() === 'sqlite') {
-            Schema::table('notes', function (Blueprint $table) {
-                $table->dropColumn('category_id');
-            });
+            $this->dropCategoryIdFromSqlite();
 
             return;
         }
@@ -41,6 +39,37 @@ return new class extends Migration
         Schema::table('notes', function (Blueprint $table) {
             $table->dropForeign(['category_id']);
             $table->dropColumn('category_id');
+        });
+    }
+
+    private function dropCategoryIdFromSqlite(): void
+    {
+        DB::transaction(function () {
+            DB::statement('DROP TABLE IF EXISTS notes_without_category');
+
+            DB::statement('
+                CREATE TABLE notes_without_category (
+                    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    title VARCHAR NULL,
+                    content TEXT NOT NULL,
+                    created_at DATETIME NULL,
+                    updated_at DATETIME NULL
+                )
+            ');
+
+            DB::statement('
+                INSERT INTO notes_without_category
+                    (id, title, content, created_at, updated_at)
+                SELECT id, title, content, created_at, updated_at
+                FROM notes
+            ');
+
+            DB::statement('DROP TABLE notes');
+
+            DB::statement('
+                ALTER TABLE notes_without_category
+                RENAME TO notes
+            ');
         });
     }
 };

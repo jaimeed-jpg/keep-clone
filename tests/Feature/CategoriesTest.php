@@ -130,4 +130,79 @@ class CategoriesTest extends TestCase
         $this->assertEquals('id', $result[0]->to);
         $this->assertEquals('SET NULL', $result[0]->on_delete);
     }
+
+    public function test_migration_can_remove_category_id_on_sqlite()
+    {
+        $originalConnection = DB::getDefaultConnection();
+
+        config([
+            'database.connections.rollback_test' => [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+                'prefix' => '',
+                'foreign_key_constraints' => true,
+            ],
+        ]);
+
+        DB::purge('rollback_test');
+        DB::setDefaultConnection('rollback_test');
+
+        try {
+            DB::statement('
+                CREATE TABLE categories (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name VARCHAR NOT NULL
+                )
+            ');
+
+            DB::statement('
+                CREATE TABLE notes (
+                    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    title VARCHAR NULL,
+                    content TEXT NOT NULL,
+                    created_at DATETIME NULL,
+                    updated_at DATETIME NULL,
+                    category_id INTEGER NULL
+                        REFERENCES categories(id)
+                        ON DELETE SET NULL
+                )
+            ');
+
+            DB::table('categories')->insert([
+                'id' => 1,
+                'name' => 'Trabajo',
+            ]);
+
+            DB::table('notes')->insert([
+                'id' => 1,
+                'title' => 'Nota de prueba',
+                'content' => 'Contenido que debe conservarse',
+                'category_id' => 1,
+            ]);
+
+            $migration = require database_path(
+                'migrations/2026_12_04_135505_add_category_id_to_notes_table.php'
+            );
+
+            $migration->down();
+
+            $columns = DB::select("PRAGMA table_info('notes')");
+
+            $columnNames = array_map(
+                fn ($column) => $column->name,
+                $columns
+            );
+
+            $this->assertNotContains('category_id', $columnNames);
+
+            $this->assertDatabaseHas('notes', [
+                'id' => 1,
+                'title' => 'Nota de prueba',
+                'content' => 'Contenido que debe conservarse',
+            ]);
+        } finally {
+            DB::setDefaultConnection($originalConnection);
+            DB::purge('rollback_test');
+        }
+    }
 }
